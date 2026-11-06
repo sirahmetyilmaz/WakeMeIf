@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg">#FFF4F4F9</color>
+    <color name="surface">#FFFFFFFF</color>
+    <color name="surface2">#FFEEEEF5</color>
+    <color name="text">#FF16161F</color>
+    <color name="text_dim">#FF6B6B7E</color>
+    <color name="primary">#FF6366F1</color>
+    <color name="primary2">#FF7C3AED</color>
+    <color name="accent">#FFF97316</color>
+    <color name="success">#FF16A34A</color>
+    <color name="danger">#FFDC2626</color>
+    <color name="stroke">#FFE4E4EE</color>
+    <bool name="light_bars">true</bool>
+</resources>

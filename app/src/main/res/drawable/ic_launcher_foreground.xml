@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Zil + ses dalgaları + turuncu bildirim noktası. Güvenli alan: ortadaki 66x66 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- ses dalgaları -->
+    <path
+        android:pathData="M34,42 Q29.5,52 34,62"
+        android:strokeWidth="3.2"
+        android:strokeColor="#B3FFFFFF"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M28,37 Q21,52 28,67"
+        android:strokeWidth="3.2"
+        android:strokeColor="#66FFFFFF"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M74,42 Q78.5,52 74,62"
+        android:strokeWidth="3.2"
+        android:strokeColor="#B3FFFFFF"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M80,37 Q87,52 80,67"
+        android:strokeWidth="3.2"
+        android:strokeColor="#66FFFFFF"
+        android:strokeLineCap="round" />
+
+    <!-- zil gövdesi -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M54,31c-1.9,0 -3.4,1.5 -3.4,3.4v1.3C43.9,37.3 39,43.2 39,50.3v9.2l-3.8,4.6c-0.6,0.8 0,1.9 1,1.9h35.6c1,0 1.6,-1.1 1,-1.9L69,59.5v-9.2c0,-7.1 -4.9,-13 -11.6,-14.6v-1.3C57.4,32.5 55.9,31 54,31z" />
+    <!-- tokmak -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M48.6,69.2h10.8c0,3 -2.4,5.4 -5.4,5.4s-5.4,-2.4 -5.4,-5.4z" />
+
+    <!-- bildirim noktası -->
+    <path
+        android:fillColor="#FFF97316"
+        android:pathData="M66,31m-7.5,0a7.5,7.5 0,1 1,15 0a7.5,7.5 0,1 1,-15 0"
+        android:strokeWidth="2.5"
+        android:strokeColor="#FF6D4AEF" />
+</vector>
