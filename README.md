@@ -103,12 +103,6 @@ Signing a release and publishing it from GitHub Actions is described in [docs/RE
 2. Samsung: Settings → Battery → Background usage limits → Never sleeping apps → WakeMeIf.
 3. Open a rule → **Test** to try the alarm.
 
-## Türkçe
-
-WakeMeIf, seçtiğin uygulamalara önemli bir mesaj geldiğinde telefon sessizde olsa bile alarm çalan
-bir Android uygulaması. Arayüz telefonun diline göre Türkçe ya da İngilizce açılır; eşleşme Türkçe
-karakterlere duyarsızdır (`gorusme` = `Görüşme`). İnternet izni yoktur, tüm veriler telefonda kalır.
-
 ## License
 
 [MIT](LICENSE)

@@ -43,8 +43,8 @@ class MatcherTest {
 
     @Test
     fun `name match ignores message count in parentheses`() {
-        assertTrue(Matcher.contactMatches("ahmet", "Ahmet Yılmaz (3 mesaj)"))
-        assertFalse(Matcher.contactMatches("mesaj", "Ahmet (3 mesaj)"))
+        assertTrue(Matcher.contactMatches("jane", "Jane Doe (3 messages)"))
+        assertFalse(Matcher.contactMatches("messages", "Jane (3 messages)"))
         assertTrue(Matcher.contactMatches("ŞÜKRÜ", "sukru bey"))
     }
 
@@ -108,9 +108,9 @@ class MatcherTest {
         Matcher.findNew(msgs, r, "key", now, fired)
 
     @Test
-    fun `keyword match is accent and case insensitive`() {
+    fun `keyword match ignores Turkish accents and case`() {
         val r = Rule(keywords = "gorusme, mülakat")
-        val hit = find(listOf(msg("İK", "Yarın saat 10'da GÖRÜŞME yapalım")), r)
+        val hit = find(listOf(msg("HR", "Yarın saat 10'da GÖRÜŞME yapalım")), r) // "Let's meet at 10 tomorrow"
         assertNotNull(hit)
         assertEquals("gorusme", hit!!.keyword)
         assertNull(hit.contact)
@@ -125,38 +125,38 @@ class MatcherTest {
 
     @Test
     fun `no keywords and no contacts never matches`() {
-        assertNull(find(listOf(msg("Ahmet", "görüşme")), Rule()))
+        assertNull(find(listOf(msg("Jane", "interview")), Rule()))
     }
 
     @Test
     fun `same message does not fire twice`() {
-        val r = Rule(keywords = "acil")
+        val r = Rule(keywords = "urgent")
         val fired = FakeFired()
-        val msgs = listOf(msg("Ali", "acil dönüş yap"))
+        val msgs = listOf(msg("Sam", "urgent, call me back"))
         assertNotNull(find(msgs, r, fired))
         assertNull(find(msgs, r, fired))
     }
 
     @Test
     fun `messages older than 30 minutes are ignored but unknown time is not`() {
-        val r = Rule(keywords = "acil")
-        assertNull(find(listOf(msg("Ali", "acil", time = now - 31 * 60_000L)), r))
-        assertNotNull(find(listOf(msg("Ali", "acil", time = 0L)), r))
+        val r = Rule(keywords = "urgent")
+        assertNull(find(listOf(msg("Sam", "urgent", time = now - 31 * 60_000L)), r))
+        assertNotNull(find(listOf(msg("Sam", "urgent", time = 0L)), r))
     }
 
     @Test
     fun `requireBoth needs keyword and contact together`() {
-        val r = Rule(keywords = "toplantı", contacts = "Patron", requireBoth = true)
-        assertNull(find(listOf(msg("Ali", "toplantı var")), r))
-        assertNull(find(listOf(msg("Patron", "selam")), r))
-        assertNotNull(find(listOf(msg("Patron", "toplantı var")), r))
+        val r = Rule(keywords = "meeting", contacts = "Boss", requireBoth = true)
+        assertNull(find(listOf(msg("Sam", "meeting now")), r))
+        assertNull(find(listOf(msg("Boss", "hi")), r))
+        assertNotNull(find(listOf(msg("Boss", "meeting now")), r))
     }
 
     @Test
     fun `either keyword or contact is enough by default`() {
-        val r = Rule(keywords = "toplantı", contacts = "Patron")
-        assertEquals("Patron", find(listOf(msg("Patron", "selam")), r)?.contact)
-        assertNotNull(find(listOf(msg("Ali", "toplantı var")), r))
+        val r = Rule(keywords = "meeting", contacts = "Boss")
+        assertEquals("Boss", find(listOf(msg("Boss", "hi")), r)?.contact)
+        assertNotNull(find(listOf(msg("Sam", "meeting now")), r))
     }
 
     @Test
@@ -169,7 +169,7 @@ class MatcherTest {
     fun `excluded keywords win over keyword and contact matches`() {
         val r = Rule(keywords = "interview", contacts = "Recruiter", excludeKeywords = "newsletter, BÜLTEN")
         assertNull(find(listOf(msg("Recruiter", "Our interview tips newsletter")), r))
-        assertNull(find(listOf(msg("Recruiter", "Haftalık bulten")), r))
+        assertNull(find(listOf(msg("Recruiter", "Haftalık bulten")), r)) // Turkish "weekly newsletter"
         assertNotNull(find(listOf(msg("Recruiter", "Interview at 10?")), r))
     }
 
@@ -185,18 +185,18 @@ class MatcherTest {
 
     @Test
     fun `group chat name is matched as contact`() {
-        val r = Rule(contacts = "İş Grubu")
-        assertNotNull(find(listOf(msg("Ali", "merhaba", chat = "İŞ GRUBU")), r))
+        val r = Rule(contacts = "Work Group")
+        assertNotNull(find(listOf(msg("Sam", "hello", chat = "WORK GROUP")), r))
     }
 
     @Test
     fun `hit describes the newest matching message`() {
-        val r = Rule(keywords = "acil")
+        val r = Rule(keywords = "urgent")
         val hit = find(
-            listOf(msg("Eski", "acil 1", time = now - 60_000L), msg("Yeni", "acil 2")),
+            listOf(msg("Old", "urgent 1", time = now - 60_000L), msg("New", "urgent 2")),
             r,
         )!!
-        assertEquals("Yeni", hit.sender)
-        assertEquals("acil 2", hit.text)
+        assertEquals("New", hit.sender)
+        assertEquals("urgent 2", hit.text)
     }
 }

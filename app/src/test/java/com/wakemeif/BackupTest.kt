@@ -12,7 +12,7 @@ class BackupTest {
         id = 42,
         name = "Recruiters",
         packages = mutableSetOf(Store.GMAIL, Store.WA),
-        keywords = "interview, görüşme",
+        keywords = "interview, résumé",
         contacts = "+90 532 123 45 67",
         excludeKeywords = "newsletter",
         requireBoth = true,
