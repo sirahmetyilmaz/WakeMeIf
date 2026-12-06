@@ -1,4 +1,4 @@
-package com.uyandir.alarm
+package com.wakemeif
 
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -10,6 +10,6 @@ class StopReceiver : BroadcastReceiver() {
     }
 
     companion object {
-        const val ACTION_SNOOZE = "com.uyandir.alarm.SNOOZE"
+        const val ACTION_SNOOZE = "com.wakemeif.SNOOZE"
     }
 }

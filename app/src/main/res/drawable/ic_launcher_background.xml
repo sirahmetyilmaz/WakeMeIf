@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Night-sky gradient: deep indigo to violet, with a faint glow at the top. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
@@ -13,13 +14,16 @@
                 android:startX="0"
                 android:startY="0"
                 android:type="linear">
-                <item android:color="#FF6366F1" android:offset="0" />
-                <item android:color="#FF7C3AED" android:offset="1" />
+                <item android:color="#FF312E81" android:offset="0" />
+                <item android:color="#FF6D28D9" android:offset="1" />
             </gradient>
         </aapt:attr>
     </path>
-    <!-- hafif parlama -->
     <path
         android:fillColor="#14FFFFFF"
         android:pathData="M0,0h108v46c-30,10 -70,6 -108,-6z" />
+    <!-- a few small stars -->
+    <path
+        android:fillColor="#59FFFFFF"
+        android:pathData="M24,24 a1.3,1.3 0 1,0 2.6,0 a1.3,1.3 0 1,0 -2.6,0 z M84,30 a1,1 0 1,0 2,0 a1,1 0 1,0 -2,0 z M82,80 a1.2,1.2 0 1,0 2.4,0 a1.2,1.2 0 1,0 -2.4,0 z M20,74 a0.9,0.9 0 1,0 1.8,0 a0.9,0.9 0 1,0 -1.8,0 z" />
 </vector>

@@ -1,15 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- Bilerek INTERNET izni YOK: uygulama hiçbir veriyi telefondan dışarı gönderemez. -->
+    <!-- Intentionally NO internet permission: the app cannot send any data off the phone. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <!-- Exact snooze/test alarms. USE_EXACT_ALARM is granted automatically to alarm apps on Android 13+. -->
+    <uses-permission
+        android:name="android.permission.SCHEDULE_EXACT_ALARM"
+        android:maxSdkVersion="32" />
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
 
-    <!-- Kural düzenlerken "uygulama seç" listesi için: sadece ana ekranda simgesi olan uygulamaları görür -->
+    <!-- For the "choose apps" list in the rule editor: only apps with a launcher icon are visible -->
     <queries>
         <intent>
             <action android:name="android.intent.action.MAIN" />
@@ -21,8 +27,11 @@
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher"
-        android:label="Uyandır"
-        android:theme="@style/AppTheme">
+        android:label="@string/app_name"
+        android:localeConfig="@xml/locales_config"
+        android:supportsRtl="true"
+        android:theme="@style/AppTheme"
+        tools:targetApi="33">
 
         <activity
             android:name=".MainActivity"
@@ -38,6 +47,15 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
+        <!-- Exported only so a long press on the Quick Settings tile can open it -->
+        <activity
+            android:name=".SettingsActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE_PREFERENCES" />
+            </intent-filter>
+        </activity>
+
         <activity
             android:name=".AlarmActivity"
             android:excludeFromRecents="true"
@@ -49,17 +67,32 @@
             android:turnScreenOn="true" />
 
         <service
-            android:name=".WaListenerService"
+            android:name=".MessageListenerService"
             android:exported="true"
-            android:label="Uyandır"
+            android:label="@string/app_name"
             android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
             <intent-filter>
                 <action android:name="android.service.notification.NotificationListenerService" />
             </intent-filter>
         </service>
 
+        <service
+            android:name=".PauseTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_stat"
+            android:label="@string/app_name"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
         <receiver
             android:name=".StopReceiver"
+            android:exported="false" />
+
+        <receiver
+            android:name=".AlarmReceiver"
             android:exported="false" />
     </application>
 </manifest>

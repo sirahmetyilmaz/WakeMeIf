@@ -1,7 +1,6 @@
-package com.uyandir.alarm
+package com.wakemeif
 
 import android.Manifest
-import android.app.Activity
 import android.app.AlertDialog
 import android.app.NotificationManager
 import android.content.ComponentName
@@ -21,11 +20,10 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.Switch
 import android.widget.TextView
-import java.text.SimpleDateFormat
+import android.widget.Toast
 import java.util.Date
-import java.util.Locale
 
-class MainActivity : Activity() {
+class MainActivity : BaseActivity() {
     private lateinit var store: Store
     private lateinit var ui: Ui
     private lateinit var heroStatus: TextView
@@ -34,7 +32,7 @@ class MainActivity : Activity() {
     private lateinit var rulesBox: LinearLayout
     private lateinit var seen: Ui
     private lateinit var logBox: LinearLayout
-    private val fmt = SimpleDateFormat("dd.MM HH:mm", Locale("tr", "TR"))
+    private val fmt by lazy { shortDateTimeFormat(this) }
 
     private data class Perm(val ok: Boolean, val title: String, val desc: String, val open: () -> Unit)
 
@@ -45,29 +43,29 @@ class MainActivity : Activity() {
 
         buildHero()
 
-        setup = ui.section("Kurulum")
+        setup = ui.section(getString(R.string.section_setup))
 
-        ui.sectionTitle("Kurallar")
+        ui.sectionTitle(getString(R.string.section_rules))
         rulesBox = ui.container()
-        ui.primaryButton("＋  Yeni kural ekle", top = 10) {
-            val r = Rule()
+        ui.primaryButton(getString(R.string.add_rule), top = 10) {
+            val r = Rule(name = getString(R.string.new_rule))
             store.upsert(r)
             openRule(r.id)
         }
 
-        seen = ui.section("Dinlenen uygulamalar")
+        seen = ui.section(getString(R.string.section_watched))
 
-        ui.sectionTitle("Alarm geçmişi")
+        ui.sectionTitle(getString(R.string.section_history))
         logBox = ui.container()
-        ui.secondaryButton("Geçmişi temizle", top = 10) {
+        ui.secondaryButton(getString(R.string.clear_history), top = 10) {
             AlertDialog.Builder(this)
-                .setMessage("Alarm geçmişi silinsin mi?")
-                .setPositiveButton("Sil") { _, _ -> store.clearLog(); renderLog() }
-                .setNegativeButton("Vazgeç", null)
+                .setMessage(R.string.clear_history_confirm)
+                .setPositiveButton(R.string.delete) { _, _ -> store.clearLog(); renderLog() }
+                .setNegativeButton(R.string.cancel, null)
                 .show()
         }
 
-        ui.text("🔒 İnternet izni yok • Tüm veriler sadece bu telefonda", 12f, ui.c.textDim, top = 28).gravity =
+        ui.text(getString(R.string.privacy_footer), 12f, ui.c.textDim, top = 28).gravity =
             Gravity.CENTER_HORIZONTAL
     }
 
@@ -84,7 +82,7 @@ class MainActivity : Activity() {
         renderSetup()
     }
 
-    // ---------------- üst kart ----------------
+    // ---------------- header card ----------------
     private fun buildHero() {
         val c = ui.c
         val hero = LinearLayout(this).apply {
@@ -104,17 +102,24 @@ class MainActivity : Activity() {
             setPadding(ui.px(14), 0, 0, 0)
         }
         titles.addView(TextView(this).apply {
-            text = "Uyandır"
+            text = getString(R.string.app_name)
             textSize = 28f
             setTextColor(Color.WHITE)
             setTypeface(typeface, Typeface.BOLD)
         })
         titles.addView(TextView(this).apply {
-            text = "Önemli mesajı uyurken bile kaçırma"
+            text = getString(R.string.tagline)
             textSize = 14f
             setTextColor(0xDDFFFFFF.toInt())
         })
-        top.addView(titles)
+        top.addView(titles, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
+        top.addView(ImageView(this).apply {
+            setImageResource(R.drawable.ic_settings)
+            contentDescription = getString(R.string.settings)
+            setPadding(ui.px(10), ui.px(10), ui.px(10), ui.px(10))
+            background = ui.ripple(ui.rounded(0x26FFFFFF, 40), 40, 0x44FFFFFF)
+            setOnClickListener { startActivity(Intent(this@MainActivity, SettingsActivity::class.java)) }
+        }, LinearLayout.LayoutParams(ui.px(44), ui.px(44)))
         hero.addView(top)
 
         heroStatus = TextView(this).apply {
@@ -127,7 +132,7 @@ class MainActivity : Activity() {
         hero.addView(heroStatus, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { topMargin = ui.px(16) })
 
         masterSw = Switch(this).apply {
-            text = "Alarmlar aktif"
+            text = getString(R.string.alarms_enabled)
             textSize = 16f
             setTextColor(Color.WHITE)
             setTypeface(typeface, Typeface.BOLD)
@@ -146,24 +151,24 @@ class MainActivity : Activity() {
         ui.add(hero, 4)
     }
 
-    // ---------------- kurulum ----------------
+    // ---------------- setup ----------------
     private fun perms(): List<Perm> {
         val nm = getSystemService(NotificationManager::class.java)
         val pm = getSystemService(PowerManager::class.java)
         val list = mutableListOf<Perm>()
         list += Perm(
-            nm.isNotificationListenerAccessGranted(ComponentName(this, WaListenerService::class.java)),
-            "Bildirim erişimi", "Mesajları okuyabilmesi için zorunlu.",
+            nm.isNotificationListenerAccessGranted(ComponentName(this, MessageListenerService::class.java)),
+            getString(R.string.perm_listener_title), getString(R.string.perm_listener_desc),
         ) { startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }
         if (Build.VERSION.SDK_INT >= 33) {
             list += Perm(
                 checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED,
-                "Bildirim gösterme", "Alarm ekranı ve DURDUR butonu için.",
+                getString(R.string.perm_post_title), getString(R.string.perm_post_desc),
             ) { requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1) }
         }
         list += Perm(
             pm.isIgnoringBatteryOptimizations(packageName),
-            "Pil kısıtlaması", "Gece telefonun uygulamayı kapatmaması için.",
+            getString(R.string.perm_battery_title), getString(R.string.perm_battery_desc),
         ) {
             try {
                 startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:$packageName")))
@@ -174,7 +179,7 @@ class MainActivity : Activity() {
         if (Build.VERSION.SDK_INT >= 34) {
             list += Perm(
                 nm.canUseFullScreenIntent(),
-                "Tam ekran alarm", "Kilit ekranında alarm ekranının açılması için.",
+                getString(R.string.perm_fullscreen_title), getString(R.string.perm_fullscreen_desc),
             ) { startActivity(Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, Uri.parse("package:$packageName"))) }
         }
         return list
@@ -185,15 +190,30 @@ class MainActivity : Activity() {
         val missing = p.filter { !it.ok }
         val activeRules = store.rules().count { it.enabled }
         heroStatus.text = when {
-            missing.isNotEmpty() -> "⚠️  ${missing.size} izin eksik"
-            !store.masterEnabled -> "⏸  Alarmlar kapalı"
-            activeRules == 0 -> "⚠️  Aktif kural yok"
-            else -> "🛡  Koruma açık • $activeRules aktif kural"
+            missing.isNotEmpty() -> resources.getQuantityString(R.plurals.status_missing_perms, missing.size, missing.size)
+            !store.masterEnabled -> getString(R.string.status_paused)
+            store.isPaused() -> getString(
+                R.string.status_paused_until,
+                android.text.format.DateFormat.getTimeFormat(this).format(Date(store.pausedUntil)),
+            )
+            activeRules == 0 -> getString(R.string.status_no_rules)
+            else -> resources.getQuantityString(R.plurals.status_on, activeRules, activeRules)
+        }
+        // While paused from the Quick Settings tile, tapping the status resumes alarms.
+        if (store.isPaused()) {
+            heroStatus.setOnClickListener {
+                store.pausedUntil = 0L
+                Toast.makeText(this, R.string.resumed, Toast.LENGTH_SHORT).show()
+                renderSetup()
+            }
+        } else {
+            heroStatus.setOnClickListener(null)
+            heroStatus.isClickable = false
         }
 
         setup.root.removeAllViews()
         if (missing.isEmpty()) {
-            setup.text("✅  Tüm izinler tamam", 16f, setup.c.success, bold = true)
+            setup.text(getString(R.string.all_perms_ok), 16f, setup.c.success, bold = true)
         } else {
             for (perm in missing) {
                 val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
@@ -211,7 +231,7 @@ class MainActivity : Activity() {
                 })
                 row.addView(texts, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
                 row.addView(android.widget.Button(this).apply {
-                    text = "Aç"
+                    text = getString(R.string.open)
                     isAllCaps = false
                     setTextColor(Color.WHITE)
                     setTypeface(typeface, Typeface.BOLD)
@@ -222,14 +242,10 @@ class MainActivity : Activity() {
                 setup.add(row, 12)
             }
         }
-        setup.note(
-            "Samsung: Ayarlar → Pil → Arka plan kullanım sınırları → Asla uyumayan uygulamalar → Uyandır. " +
-                "Dinlenen uygulamalarda bildirim önizlemesi açık olmalı.",
-            top = 12,
-        )
+        setup.note(getString(R.string.setup_note, getString(R.string.app_name)), top = 12)
     }
 
-    // ---------------- kurallar ----------------
+    // ---------------- rules ----------------
     private fun openRule(id: Long) {
         startActivity(Intent(this, RuleEditActivity::class.java).putExtra("id", id))
     }
@@ -238,7 +254,7 @@ class MainActivity : Activity() {
         rulesBox.removeAllViews()
         val rules = store.rules()
         val box = Ui(this, rulesBox)
-        if (rules.isEmpty()) box.note("Henüz kural yok. Aşağıdan ekle.")
+        if (rules.isEmpty()) box.note(getString(R.string.no_rules_yet))
         for (r in rules) {
             val card = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
@@ -294,41 +310,46 @@ class MainActivity : Activity() {
     private fun summary(r: Rule): String {
         val kw = Matcher.splitList(r.keywords).size
         val ct = Matcher.splitList(r.contacts).size
+        val kwText = resources.getQuantityString(R.plurals.summary_keywords, kw, kw)
+        val ctText = resources.getQuantityString(R.plurals.summary_contacts, ct, ct)
         val match = when {
-            kw > 0 && ct > 0 -> "$kw kelime ${if (r.requireBoth) "VE" else "veya"} $ct kişi"
-            kw > 0 -> "$kw kelime"
-            ct > 0 -> "$ct kişi"
-            else -> "⚠️ kelime/kişi yok"
+            kw > 0 && ct > 0 ->
+                "$kwText ${getString(if (r.requireBoth) R.string.summary_and else R.string.summary_or)} $ctText"
+            kw > 0 -> kwText
+            ct > 0 -> ctText
+            else -> getString(R.string.summary_nothing)
         }
-        val apps = if (r.packages.isEmpty()) "⚠️ uygulama seçilmedi\n" else ""
-        val time = if (r.windowEnabled) "🕑 ${r.windowStart}–${r.windowEnd}" else "🕑 her saat"
+        val ex = Matcher.splitList(r.excludeKeywords).size
+        val exText = if (ex > 0) " • " + resources.getQuantityString(R.plurals.summary_excluded, ex, ex) else ""
+        val apps = if (r.packages.isEmpty()) getString(R.string.summary_no_apps) + "\n" else ""
+        val time = if (r.windowEnabled) "🕑 ${r.windowStart}–${r.windowEnd}" else getString(R.string.summary_any_time)
         val days = if (r.days == Rule.ALL_DAYS) "" else " • " +
-            Rule.DAY_NAMES.filterIndexed { i, _ -> (r.days and (1 shl i)) != 0 }.joinToString(" ")
-        return "$apps$match • $time$days"
+            resources.getStringArray(R.array.day_short).filterIndexed { i, _ -> (r.days and (1 shl i)) != 0 }.joinToString(" ")
+        return "$apps$match$exText • $time$days"
     }
 
-    // ---------------- dinlenen uygulamalar ----------------
+    // ---------------- watched apps ----------------
     private fun renderSeen() {
         seen.root.removeAllViews()
         val pkgs = store.rules().filter { it.enabled }.flatMap { it.packages }.distinct()
         if (pkgs.isEmpty()) {
-            seen.note("Aktif kural yok.")
+            seen.note(getString(R.string.no_active_rules))
             return
         }
-        seen.note("Bildirim yakalanınca saati burada görünür. Hiç görünmüyorsa izinleri kontrol et.", top = 0)
+        seen.note(getString(R.string.watched_note), top = 0)
         for (p in pkgs) {
             val t = store.seen(p)
-            seen.iconRow(p, Store.appLabel(this, p), if (t > 0) fmt.format(Date(t)) else "henüz yok")
+            seen.iconRow(p, Store.appLabel(this, p), if (t > 0) fmt.format(Date(t)) else getString(R.string.never))
         }
     }
 
-    // ---------------- geçmiş ----------------
+    // ---------------- history ----------------
     private fun renderLog() {
         logBox.removeAllViews()
         val box = Ui(this, logBox)
         val logs = store.logs()
         if (logs.isEmpty()) {
-            box.section().note("Henüz alarm çalmadı. Çaldığında burada görünecek.", top = 0)
+            box.section().note(getString(R.string.history_empty), top = 0)
             return
         }
         for (entry in logs.take(20)) {

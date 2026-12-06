@@ -1,20 +1,23 @@
-package com.uyandir.alarm
+package com.wakemeif
 
 import android.app.Notification
 import android.app.Person
 import android.content.ComponentName
+import android.content.Context
 import android.os.Bundle
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
-import java.text.SimpleDateFormat
 import java.util.Date
-import java.util.Locale
 
 /**
- * Bildirim dinleyici. (Sınıf adı ilk sürümden kaldı; değiştirilirse bildirim erişimi yeniden istenir.)
- * Sadece en az bir kuralda seçili olan uygulamaların bildirimlerine bakar, diğerlerini hemen bırakır.
+ * Notification listener. Note: renaming this class makes Android ask the user for notification access again.
+ * Only looks at notifications from apps used by at least one rule; everything else is dropped immediately.
  */
-class WaListenerService : NotificationListenerService() {
+class MessageListenerService : NotificationListenerService() {
+
+    override fun attachBaseContext(base: Context) {
+        super.attachBaseContext(Appearance.wrap(base)) // alarm texts in the chosen language
+    }
 
     override fun onNotificationPosted(sbn: StatusBarNotification) {
         if (sbn.packageName == packageName) return
@@ -23,7 +26,7 @@ class WaListenerService : NotificationListenerService() {
         val rules = store.rules().filter { it.enabled && pkg in it.packages }
         if (rules.isEmpty()) return
         store.setSeen(pkg)
-        if (!store.masterEnabled) return
+        if (!store.masterEnabled || store.isPaused()) return
 
         val n = sbn.notification
         val skipFlags = Notification.FLAG_GROUP_SUMMARY or Notification.FLAG_ONGOING_EVENT or
@@ -35,9 +38,14 @@ class WaListenerService : NotificationListenerService() {
 
         for (r in rules) {
             if (!Matcher.inWindow(r)) continue
-            val reason = Matcher.findNew(msgs, r, store, sbn.key) ?: continue
+            val hit = Matcher.findNew(msgs, r, sbn.key, markFired = store::markFired) ?: continue
+            val why = listOfNotNull(
+                hit.contact?.let { getString(R.string.reason_contact, it) },
+                hit.keyword?.let { getString(R.string.reason_keyword, it) },
+            ).joinToString(" + ")
+            val reason = "$why\n${hit.sender}: ${hit.text.take(200)}"
             val app = Store.appLabel(this, pkg)
-            val time = SimpleDateFormat("dd.MM HH:mm", Locale("tr", "TR")).format(Date())
+            val time = shortDateTimeFormat(this).format(Date())
             store.addLog("$time • ${r.name} • $app\n${reason.replace("\n", " — ")}")
             AlarmPlayer.start(this, r, "${r.name} ($app)", reason, n.contentIntent)
             break
@@ -45,7 +53,7 @@ class WaListenerService : NotificationListenerService() {
     }
 
     override fun onListenerDisconnected() {
-        requestRebind(ComponentName(this, WaListenerService::class.java))
+        requestRebind(ComponentName(this, MessageListenerService::class.java))
     }
 
     @Suppress("DEPRECATION")
@@ -56,7 +64,7 @@ class WaListenerService : NotificationListenerService() {
         val chat = conv.ifEmpty { title }
         val out = mutableListOf<Matcher.Msg>()
 
-        // Mesajlaşma uygulamaları (WhatsApp, Telegram, SMS) MessagingStyle kullanır
+        // Messaging apps (WhatsApp, Telegram, SMS) use MessagingStyle
         val arr = ex.getParcelableArray(Notification.EXTRA_MESSAGES)
         if (arr != null) {
             for (p in arr) {
@@ -70,7 +78,7 @@ class WaListenerService : NotificationListenerService() {
             }
         }
 
-        // Mail ve diğer uygulamalar: başlık = gönderen, metin = konu + önizleme
+        // Email and other apps: title = sender, text = subject + preview
         if (out.isEmpty()) {
             val text = (ex.getCharSequence(Notification.EXTRA_BIG_TEXT)
                 ?: ex.getCharSequence(Notification.EXTRA_TEXT))?.toString().orEmpty()
@@ -78,7 +86,7 @@ class WaListenerService : NotificationListenerService() {
             if (text.isNotBlank() || title.isNotBlank()) {
                 out += Matcher.Msg(title, listOf(text, sub).filter { it.isNotBlank() }.joinToString("\n"), 0L, chat)
             }
-            // Birden çok mail tek bildirimde (InboxStyle): her satır "Gönderen  Konu"
+            // Several emails in one notification (InboxStyle): each line is "Sender  Subject"
             ex.getCharSequenceArray(Notification.EXTRA_TEXT_LINES)?.forEach { line ->
                 val s = line.toString()
                 if (s.isNotBlank()) out += Matcher.Msg(s, s, 0L, title)

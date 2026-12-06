@@ -1,9 +1,8 @@
-package com.uyandir.alarm
+package com.wakemeif
 
 import android.animation.ObjectAnimator
 import android.animation.PropertyValuesHolder
 import android.animation.ValueAnimator
-import android.app.Activity
 import android.app.ActivityOptions
 import android.graphics.Color
 import android.graphics.Typeface
@@ -18,11 +17,10 @@ import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
-import java.text.SimpleDateFormat
+import android.text.format.DateFormat
 import java.util.Date
-import java.util.Locale
 
-class AlarmActivity : Activity() {
+class AlarmActivity : BaseActivity() {
     private lateinit var titleView: TextView
     private lateinit var reasonView: TextView
     private lateinit var clockView: TextView
@@ -58,7 +56,7 @@ class AlarmActivity : Activity() {
         }
         root.addView(clockView)
 
-        // nabız gibi atan zil
+        // pulsing halo behind the icon
         val ring = FrameLayout(this)
         val halo = View(this).apply {
             background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(0x33FFFFFF) }
@@ -98,7 +96,7 @@ class AlarmActivity : Activity() {
         }
         root.addView(reasonView, LinearLayout.LayoutParams(-1, -2).apply { topMargin = px(16) })
 
-        root.addView(View(this), LinearLayout.LayoutParams(1, 0, 1f)) // boşluk
+        root.addView(View(this), LinearLayout.LayoutParams(1, 0, 1f)) // spacer
 
         fun bigButton(text: String, filled: Boolean, onClick: () -> Unit) = Button(this).apply {
             this.text = text
@@ -111,11 +109,11 @@ class AlarmActivity : Activity() {
             else ui.ripple(ui.rounded(0x33FFFFFF, 40), 40, 0x33FFFFFF)
             setOnClickListener { onClick() }
         }
-        root.addView(bigButton("DURDUR", true) { AlarmPlayer.stop(this) },
+        root.addView(bigButton(getString(R.string.stop), true) { AlarmPlayer.stop(this) },
             LinearLayout.LayoutParams(-1, px(72)))
         snoozeBtn = bigButton("", false) { AlarmPlayer.snooze(this) }
         root.addView(snoozeBtn, LinearLayout.LayoutParams(-1, px(58)).apply { topMargin = px(12) })
-        root.addView(bigButton("Durdur ve mesajı aç", false) { stopAndOpen() },
+        root.addView(bigButton(getString(R.string.stop_and_open), false) { stopAndOpen() },
             LinearLayout.LayoutParams(-1, px(58)).apply { topMargin = px(12) })
 
         setContentView(root)
@@ -128,12 +126,12 @@ class AlarmActivity : Activity() {
             finish()
             return
         }
-        clockView.text = SimpleDateFormat("HH:mm", Locale("tr", "TR")).format(Date())
+        clockView.text = DateFormat.getTimeFormat(this).format(Date())
         titleView.text = AlarmPlayer.title
         reasonView.text = AlarmPlayer.reason
         val sm = AlarmPlayer.currentRule?.snoozeMin ?: 0
         snoozeBtn.visibility = if (sm > 0) View.VISIBLE else View.GONE
-        snoozeBtn.text = "💤  $sm dk ertele"
+        snoozeBtn.text = getString(R.string.snooze_button, sm)
     }
 
     private fun stopAndOpen() {

@@ -1,0 +1,200 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Main screen -->
+    <string name="tagline">Önemli mesajı uyurken bile kaçırma</string>
+    <string name="alarms_enabled">Alarmlar aktif</string>
+    <string name="section_setup">Kurulum</string>
+    <string name="section_rules">Kurallar</string>
+    <string name="add_rule">＋  Yeni kural ekle</string>
+    <string name="section_watched">Dinlenen uygulamalar</string>
+    <string name="section_history">Alarm geçmişi</string>
+    <string name="clear_history">Geçmişi temizle</string>
+    <string name="clear_history_confirm">Alarm geçmişi silinsin mi?</string>
+    <string name="delete">Sil</string>
+    <string name="cancel">Vazgeç</string>
+    <string name="ok">Tamam</string>
+    <string name="open">Aç</string>
+    <string name="privacy_footer">🔒 İnternet izni yok • Tüm veriler sadece bu telefonda</string>
+
+    <string name="perm_listener_title">Bildirim erişimi</string>
+    <string name="perm_listener_desc">Mesajları okuyabilmesi için zorunlu.</string>
+    <string name="perm_post_title">Bildirim gösterme</string>
+    <string name="perm_post_desc">Alarm ekranı ve DURDUR butonu için.</string>
+    <string name="perm_battery_title">Pil kısıtlaması</string>
+    <string name="perm_battery_desc">Gece telefonun uygulamayı kapatmaması için.</string>
+    <string name="perm_fullscreen_title">Tam ekran alarm</string>
+    <string name="perm_fullscreen_desc">Kilit ekranında alarm ekranının açılması için.</string>
+
+    <plurals name="status_missing_perms">
+        <item quantity="one">⚠️  %d izin eksik</item>
+        <item quantity="other">⚠️  %d izin eksik</item>
+    </plurals>
+    <string name="status_paused">⏸  Alarmlar kapalı</string>
+    <string name="status_no_rules">⚠️  Aktif kural yok</string>
+    <plurals name="status_on">
+        <item quantity="one">🛡  Koruma açık • %d aktif kural</item>
+        <item quantity="other">🛡  Koruma açık • %d aktif kural</item>
+    </plurals>
+    <string name="all_perms_ok">✅  Tüm izinler tamam</string>
+    <string name="setup_note">Samsung: Ayarlar → Pil → Arka plan kullanım sınırları → Asla uyumayan uygulamalar → %1$s. Dinlenen uygulamalarda bildirim önizlemesi açık olmalı.</string>
+
+    <string name="no_rules_yet">Henüz kural yok. Aşağıdan ekle.</string>
+    <string name="new_rule">Yeni kural</string>
+    <plurals name="summary_keywords">
+        <item quantity="one">%d kelime</item>
+        <item quantity="other">%d kelime</item>
+    </plurals>
+    <plurals name="summary_contacts">
+        <item quantity="one">%d kişi</item>
+        <item quantity="other">%d kişi</item>
+    </plurals>
+    <string name="summary_and">VE</string>
+    <string name="summary_or">veya</string>
+    <string name="summary_nothing">⚠️ kelime/kişi yok</string>
+    <string name="summary_no_apps">⚠️ uygulama seçilmedi</string>
+    <string name="summary_any_time">🕑 her saat</string>
+
+    <string name="no_active_rules">Aktif kural yok.</string>
+    <string name="watched_note">Bildirim yakalanınca saati burada görünür. Hiç görünmüyorsa izinleri kontrol et.</string>
+    <string name="never">henüz yok</string>
+    <string name="history_empty">Henüz alarm çalmadı. Çaldığında burada görünecek.</string>
+
+    <!-- Rule editor -->
+    <string name="edit_rule">Kuralı düzenle</string>
+    <string name="section_general">Genel</string>
+    <string name="rule_name">Kural adı</string>
+    <string name="rule_name_hint">Örn. İş mesajları</string>
+    <string name="default_rule_name">Kural</string>
+    <string name="rule_enabled">Bu kural aktif</string>
+    <string name="section_apps">📱 Hangi uygulamalar?</string>
+    <string name="pick_apps">Uygulamaları seç</string>
+    <string name="apps_dialog_title">Dinlenecek uygulamalar</string>
+    <string name="no_apps_selected">⚠️  Hiç uygulama seçilmedi</string>
+
+    <string name="section_match">🔤 Ne zaman çalsın?</string>
+    <string name="keywords">Anahtar kelimeler</string>
+    <string name="keywords_note">Virgülle ya da alt alta. Büyük/küçük harf ve Türkçe karakter fark etmez (gorusme = Görüşme). Mesajda, mail konusunda ve önizlemede aranır.</string>
+    <string name="keywords_hint">görüşme, mülakat, …</string>
+    <string name="add_suggested">＋  Önerilen iş kelimelerini ekle</string>
+    <string name="suggested_all_present">Önerilen kelimelerin hepsi zaten ekli</string>
+    <plurals name="keywords_added">
+        <item quantity="one">%d kelime eklendi</item>
+        <item quantity="other">%d kelime eklendi</item>
+    </plurals>
+    <string name="contacts">Kişiler / gönderenler</string>
+    <string name="contacts_note">Bildirimde görünen ad ya da numara. Numarada boşluk, +90, baştaki 0 fark etmez. Rehberdeki kişilerde WhatsApp ismi gösterir, ismi yaz. Mailde gönderenin görünen adını yaz (örn. Kariyer.net).</string>
+    <string name="contacts_hint">Ayşe İK\n0532 123 45 67</string>
+    <string name="require_both">Kelime VE kişi birlikte olsun</string>
+    <string name="require_both_note">Kapalıyken ikisinden biri yeterli. Açıkken sadece listedeki kişi listedeki kelimeyi yazarsa çalar.</string>
+
+    <string name="exclude_keywords">Şunlar geçerse çalmasın (isteğe bağlı)</string>
+    <string name="exclude_keywords_note">Bu kelimelerden biri geçen mesajlar, yukarıdakilere uysa bile alarm çalmaz. Kapatmak için boş bırak.</string>
+    <string name="exclude_keywords_hint">bülten, kampanya, abonelik, …</string>
+    <plurals name="summary_excluded">
+        <item quantity="one">%d hariç</item>
+        <item quantity="other">%d hariç</item>
+    </plurals>
+
+    <string name="section_time">🕑 Saat ve günler</string>
+    <string name="window_only">Sadece belli saatler arasında</string>
+    <string name="window_start">Başlangıç</string>
+    <string name="window_end">Bitiş</string>
+    <string name="window_note">Gece yarısını geçebilir (örn. 23:00 → 11:00). Kapalıyken günün her saatinde çalar.</string>
+    <string name="days">Günler</string>
+    <string-array name="day_short">
+        <item>Pzt</item>
+        <item>Sal</item>
+        <item>Çar</item>
+        <item>Per</item>
+        <item>Cum</item>
+        <item>Cmt</item>
+        <item>Paz</item>
+    </string-array>
+
+    <string name="section_alarm">🔔 Alarm</string>
+    <string name="volume">🔊  Ses seviyesi: %%%1$d</string>
+    <string name="ramp">Sesi yavaş yavaş artır (30 sn)</string>
+    <string name="vibrate">Titreşim</string>
+    <string name="ring_minutes">Çalma süresi (dk)</string>
+    <string name="snooze_minutes">Erteleme (dk, 0 = yok)</string>
+    <string name="selected_sound">Seçilen ses</string>
+    <string name="default_sound">Varsayılan alarm sesi</string>
+    <string name="alarm_sound">Alarm sesi</string>
+    <string name="sound_picker_failed">Ses seçici açılamadı</string>
+
+    <string name="save">💾  Kaydet</string>
+    <string name="saved">Kaydedildi</string>
+    <string name="test">🔔  Test et (10 sn sonra çalar)</string>
+    <string name="test_toast">Ekranı kilitle, 10 sn sonra çalacak</string>
+    <string name="test_title">%1$s (test)</string>
+    <string name="test_reason">Test alarmı\nHer şey çalışıyor 👍</string>
+    <string name="duplicate">📋  Kopyasını oluştur</string>
+    <string name="copy_suffix">%1$s (kopya)</string>
+    <string name="delete_rule">🗑  Kuralı sil</string>
+    <string name="delete_rule_confirm">\"%1$s\" silinsin mi?</string>
+
+    <!-- Alarm -->
+    <string name="stop">DURDUR</string>
+    <string name="snooze_button">💤  %1$d dk ertele</string>
+    <string name="stop_and_open">Durdur ve mesajı aç</string>
+    <string name="notif_snooze">%1$d DK ERTELE</string>
+    <string name="notif_cancel">İPTAL ET</string>
+    <string name="snoozed_title">💤 Ertelendi: %1$s\'de tekrar çalacak</string>
+    <string name="channel_alarm">Alarm</string>
+    <string name="channel_alarm_desc">Önemli mesaj alarmı</string>
+    <string name="channel_snooze">Ertelenen alarm</string>
+    <string name="reason_contact">Kişi: %1$s</string>
+    <string name="reason_keyword">\"%1$s\" geçti</string>
+
+    <!-- Settings -->
+    <string name="settings">Ayarlar</string>
+    <string name="back">Geri</string>
+    <string name="settings_language">Dil</string>
+    <string name="option_system">Sistem</string>
+    <string name="language_note">Sistem, telefonunun dilini kullanır. Android 13 ve üstünde telefon Ayarları → Uygulamalar → %1$s → Dil kısmından da değiştirebilirsin.</string>
+    <string name="settings_theme">Tema</string>
+    <string name="theme_light">Açık</string>
+    <string name="theme_dark">Koyu</string>
+    <string name="settings_backup">Yedekleme</string>
+    <string name="backup_note">Kurallarını bir dosyaya kaydet ya da dosyadan geri yükle. Dosya senin seçtiğin yerde kalır, hiçbir yere yüklenmez.</string>
+    <string name="export_rules">⬆  Kuralları dışa aktar</string>
+    <string name="import_rules">⬇  Kuralları içe aktar</string>
+    <plurals name="rules_exported">
+        <item quantity="one">%d kural dışa aktarıldı</item>
+        <item quantity="other">%d kural dışa aktarıldı</item>
+    </plurals>
+    <plurals name="import_confirm">
+        <item quantity="one">Mevcut kuralların dosyadaki %d kuralla değiştirilsin mi?</item>
+        <item quantity="other">Mevcut kuralların dosyadaki %d kuralla değiştirilsin mi?</item>
+    </plurals>
+    <string name="import_replace">Değiştir</string>
+    <plurals name="rules_imported">
+        <item quantity="one">%d kural içe aktarıldı</item>
+        <item quantity="other">%d kural içe aktarıldı</item>
+    </plurals>
+    <string name="backup_failed">Dosya okunamadı ya da yazılamadı</string>
+    <string name="import_invalid">Bu dosyada WakeMeIf kuralı yok</string>
+    <string name="settings_about">Hakkında</string>
+    <string name="about_version">Sürüm %1$s</string>
+    <string name="about_privacy">İnternet izni yok. Bildirimler yalnızca bu telefonda işlenir, hiçbir yere gönderilmez.</string>
+    <string name="about_source">GitHub\'da kaynak kod  ›</string>
+
+    <!-- Quick pause -->
+    <string name="settings_pause">Hızlı sessize alma</string>
+    <string name="pause_30m">30 dk</string>
+    <string name="pause_1h">1 sa</string>
+    <string name="pause_2h">2 sa</string>
+    <string name="pause_4h">4 sa</string>
+    <string name="pause_note">Hızlı Ayarlar kutucuğu tüm alarmları bu süre boyunca susturur (örneğin toplantıdayken). Erken açmak için tekrar dokun.</string>
+    <string name="add_tile">＋  Kutucuğu Hızlı Ayarlar\'a ekle</string>
+    <string name="tile_on">Açık</string>
+    <string name="tile_off">Kapalı</string>
+    <string name="tile_paused">%1$s saatine kadar sessiz</string>
+    <string name="status_paused_until">⏸  %1$s saatine kadar sessiz • açmak için dokun</string>
+    <string name="resumed">Alarmlar yeniden açık</string>
+
+    <!-- Defaults -->
+    <string name="default_rule_messages">İş mesajları (WhatsApp)</string>
+    <string name="default_rule_mail">İş mailleri (Gmail)</string>
+    <string name="default_keywords">görüşme, mülakat, mulakat, başvuru, interview, pozisyon, özgeçmiş, cv, insan kaynakları, ik departmanı, işe alım, teams, zoom, google meet, meet.google, online görüşme, uzaktan görüşme, iş teklifi</string>
+</resources>

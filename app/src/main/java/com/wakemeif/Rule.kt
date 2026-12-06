@@ -1,29 +1,31 @@
-package com.uyandir.alarm
+package com.wakemeif
 
 import org.json.JSONArray
 import org.json.JSONObject
 
-/** Bir alarm kuralı: hangi uygulamada, hangi kelime/kişi, ne zaman, nasıl bir alarm. */
+/** One alarm rule: which apps, which keywords/contacts, when, and what kind of alarm. */
 data class Rule(
     var id: Long = System.currentTimeMillis(),
-    var name: String = "Yeni kural",
+    var name: String = "",
     var enabled: Boolean = true,
     var packages: MutableSet<String> = mutableSetOf(),
     var keywords: String = "",
     var contacts: String = "",
-    /** true: kelime VE kişi birlikte; false: biri yeterli */
+    /** Optional: messages containing any of these never ring, even if they match. Empty = off. */
+    var excludeKeywords: String = "",
+    /** true: keyword AND contact are both required; false: either is enough */
     var requireBoth: Boolean = false,
     var windowEnabled: Boolean = false,
     var windowStart: String = "02:00",
     var windowEnd: String = "13:00",
-    /** bit0 = Pazartesi ... bit6 = Pazar */
+    /** bit0 = Monday ... bit6 = Sunday */
     var days: Int = ALL_DAYS,
     var minutes: Int = 5,
     var volume: Int = 100,
     var vibrate: Boolean = true,
     var ramp: Boolean = false,
     var snoozeMin: Int = 5,
-    /** null = telefonun varsayılan alarm sesi */
+    /** null = the phone's default alarm sound */
     var soundUri: String? = null,
 ) {
     fun toJson(): JSONObject = JSONObject().apply {
@@ -33,6 +35,7 @@ data class Rule(
         put("packages", JSONArray(packages.toList()))
         put("keywords", keywords)
         put("contacts", contacts)
+        put("excludeKeywords", excludeKeywords)
         put("requireBoth", requireBoth)
         put("windowEnabled", windowEnabled)
         put("windowStart", windowStart)
@@ -48,18 +51,18 @@ data class Rule(
 
     companion object {
         const val ALL_DAYS = 0x7F
-        val DAY_NAMES = arrayOf("Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz")
 
         fun fromJson(o: JSONObject): Rule {
             val set = mutableSetOf<String>()
             o.optJSONArray("packages")?.let { a -> for (i in 0 until a.length()) set += a.getString(i) }
             return Rule(
                 id = o.optLong("id", System.currentTimeMillis()),
-                name = o.optString("name", "Kural"),
+                name = o.optString("name", ""),
                 enabled = o.optBoolean("enabled", true),
                 packages = set,
                 keywords = o.optString("keywords", ""),
                 contacts = o.optString("contacts", ""),
+                excludeKeywords = o.optString("excludeKeywords", ""),
                 requireBoth = o.optBoolean("requireBoth", false),
                 windowEnabled = o.optBoolean("windowEnabled", false),
                 windowStart = o.optString("windowStart", "02:00"),

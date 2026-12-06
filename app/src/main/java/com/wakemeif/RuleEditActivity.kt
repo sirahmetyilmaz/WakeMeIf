@@ -1,6 +1,5 @@
-package com.uyandir.alarm
+package com.wakemeif
 
-import android.app.Activity
 import android.app.AlertDialog
 import android.app.TimePickerDialog
 import android.content.Intent
@@ -19,7 +18,7 @@ import android.widget.Switch
 import android.widget.TextView
 import android.widget.Toast
 
-class RuleEditActivity : Activity() {
+class RuleEditActivity : BaseActivity() {
     private lateinit var store: Store
     private lateinit var rule: Rule
     private lateinit var ui: Ui
@@ -30,6 +29,7 @@ class RuleEditActivity : Activity() {
     private lateinit var appsUi: Ui
     private lateinit var kwEdit: EditText
     private lateinit var ctEdit: EditText
+    private lateinit var exEdit: EditText
     private lateinit var bothSw: Switch
     private lateinit var winSw: Switch
     private lateinit var startBtn: Button
@@ -62,7 +62,7 @@ class RuleEditActivity : Activity() {
         ui = Ui(this, Ui.scrollRoot(this))
         val c = ui.c
 
-        // ---- üst çubuk ----
+        // ---- top bar ----
         val bar = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         bar.addView(TextView(this).apply {
             text = "←"
@@ -72,53 +72,55 @@ class RuleEditActivity : Activity() {
             setOnClickListener { finish() }
         })
         bar.addView(TextView(this).apply {
-            text = "Kuralı düzenle"
+            text = getString(R.string.edit_rule)
             textSize = 24f
             setTextColor(c.text)
             setTypeface(typeface, Typeface.BOLD)
         })
         ui.add(bar, 0)
 
-        // ---- genel ----
-        val gen = ui.section("Genel")
-        gen.label("Kural adı").also { (it.layoutParams as LinearLayout.LayoutParams).topMargin = 0 }
-        nameEdit = gen.edit(rule.name, "Örn. İş mesajları")
-        enabledSw = gen.switch("Bu kural aktif", rule.enabled, top = 12)
+        // ---- general ----
+        val gen = ui.section(getString(R.string.section_general))
+        gen.label(getString(R.string.rule_name)).also { (it.layoutParams as LinearLayout.LayoutParams).topMargin = 0 }
+        nameEdit = gen.edit(rule.name, getString(R.string.rule_name_hint))
+        enabledSw = gen.switch(getString(R.string.rule_enabled), rule.enabled, top = 12)
 
-        // ---- uygulamalar ----
-        val apps = ui.section("📱 Hangi uygulamalar?")
+        // ---- apps ----
+        val apps = ui.section(getString(R.string.section_apps))
         appsUi = Ui(this, apps.container(0))
-        apps.secondaryButton("Uygulamaları seç", top = 12) { pickApps() }
+        apps.secondaryButton(getString(R.string.pick_apps), top = 12) { pickApps() }
 
-        // ---- eşleşme ----
-        val m = ui.section("🔤 Ne zaman çalsın?")
-        m.text("Anahtar kelimeler", 15f, bold = true, top = 0)
-        m.note("Virgülle ya da alt alta. Büyük/küçük harf ve Türkçe karakter fark etmez (gorusme = Görüşme). Mesajda, mail konusunda ve önizlemede aranır.")
-        kwEdit = m.edit(rule.keywords, "görüşme, mülakat, ...", 4)
-        m.secondaryButton("＋  Önerilen iş kelimelerini ekle") {
+        // ---- matching ----
+        val m = ui.section(getString(R.string.section_match))
+        m.text(getString(R.string.keywords), 15f, bold = true, top = 0)
+        m.note(getString(R.string.keywords_note))
+        kwEdit = m.edit(rule.keywords, getString(R.string.keywords_hint), 4)
+        m.secondaryButton(getString(R.string.add_suggested)) {
             val current = Matcher.splitList(kwEdit.text.toString())
             val currentNorm = current.map(Matcher::norm).toSet()
-            val toAdd = Matcher.splitList(Store.DEFAULT_KEYWORDS).filter { Matcher.norm(it) !in currentNorm }
+            val toAdd = Matcher.splitList(getString(R.string.default_keywords)).filter { Matcher.norm(it) !in currentNorm }
             if (toAdd.isEmpty()) {
-                Toast.makeText(this, "Önerilen kelimelerin hepsi zaten ekli", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, R.string.suggested_all_present, Toast.LENGTH_SHORT).show()
             } else {
                 kwEdit.setText((current + toAdd).joinToString(", "))
-                Toast.makeText(this, "${toAdd.size} kelime eklendi", Toast.LENGTH_SHORT).show()
+                val msg = resources.getQuantityString(R.plurals.keywords_added, toAdd.size, toAdd.size)
+                Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
             }
         }
 
-        m.text("Kişiler / gönderenler", 15f, bold = true, top = 20)
-        m.note(
-            "Bildirimde görünen ad ya da numara. Numarada boşluk, +90, baştaki 0 fark etmez. " +
-                "Rehberdeki kişilerde WhatsApp ismi gösterir, ismi yaz. Mailde gönderenin görünen adını yaz (örn. Kariyer.net)."
-        )
-        ctEdit = m.edit(rule.contacts, "Ayşe İK\n0532 123 45 67", 3)
-        bothSw = m.switch("Kelime VE kişi birlikte olsun", rule.requireBoth, top = 12)
-        m.note("Kapalıyken ikisinden biri yeterli. Açıkken sadece listedeki kişi listedeki kelimeyi yazarsa çalar.")
+        m.text(getString(R.string.contacts), 15f, bold = true, top = 20)
+        m.note(getString(R.string.contacts_note))
+        ctEdit = m.edit(rule.contacts, getString(R.string.contacts_hint), 3)
+        bothSw = m.switch(getString(R.string.require_both), rule.requireBoth, top = 12)
+        m.note(getString(R.string.require_both_note))
 
-        // ---- zaman ----
-        val t = ui.section("🕑 Saat ve günler")
-        winSw = t.switch("Sadece belli saatler arasında", rule.windowEnabled, top = 0) { updateTimeButtons() }
+        m.text(getString(R.string.exclude_keywords), 15f, bold = true, top = 20)
+        m.note(getString(R.string.exclude_keywords_note))
+        exEdit = m.edit(rule.excludeKeywords, getString(R.string.exclude_keywords_hint), 2)
+
+        // ---- time ----
+        val t = ui.section(getString(R.string.section_time))
+        winSw = t.switch(getString(R.string.window_only), rule.windowEnabled, top = 0) { updateTimeButtons() }
         val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         startBtn = timeButton { pickTime(true) }
         endBtn = timeButton { pickTime(false) }
@@ -126,18 +128,19 @@ class RuleEditActivity : Activity() {
         row.addView(TextView(this).apply { text = "→"; textSize = 20f; setTextColor(c.textDim); setPadding(ui.px(12), 0, ui.px(12), 0) })
         row.addView(endBtn, LinearLayout.LayoutParams(0, ui.px(56), 1f))
         t.add(row, 10)
-        t.note("Gece yarısını geçebilir (örn. 23:00 → 11:00). Kapalıyken günün her saatinde çalar.")
-        t.text("Günler", 15f, bold = true, top = 16)
+        t.note(getString(R.string.window_note))
+        t.text(getString(R.string.days), 15f, bold = true, top = 16)
         val days = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        val dayNames = resources.getStringArray(R.array.day_short)
         for (i in 0..6) {
             val pill = TextView(this).apply {
-                text = Rule.DAY_NAMES[i]
+                text = dayNames[i]
                 textSize = 13f
                 gravity = Gravity.CENTER
                 setTypeface(typeface, Typeface.BOLD)
                 setOnClickListener {
                     daySel[i] = !daySel[i]
-                    if (daySel.none { it }) daySel[i] = true // en az bir gün
+                    if (daySel.none { it }) daySel[i] = true // keep at least one day
                     ui.stylePill(this, daySel[i])
                 }
             }
@@ -150,7 +153,7 @@ class RuleEditActivity : Activity() {
         t.add(days, 8)
 
         // ---- alarm ----
-        val al = ui.section("🔔 Alarm")
+        val al = ui.section(getString(R.string.section_alarm))
         soundBtn = al.secondaryButton("", top = 0) { pickSound() }
         volLabel = al.text("", 15f, bold = true, top = 16)
         volBar = SeekBar(this).apply {
@@ -163,52 +166,56 @@ class RuleEditActivity : Activity() {
             })
         }
         al.add(volBar, 4)
-        rampSw = al.switch("Sesi yavaş yavaş artır (30 sn)", rule.ramp, top = 8)
-        vibSw = al.switch("Titreşim", rule.vibrate, top = 4)
+        rampSw = al.switch(getString(R.string.ramp), rule.ramp, top = 8)
+        vibSw = al.switch(getString(R.string.vibrate), rule.vibrate, top = 4)
 
         val nums = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         val left = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         val right = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         val lu = Ui(this, left)
         val ru = Ui(this, right)
-        lu.label("Çalma süresi (dk)").also { (it.layoutParams as LinearLayout.LayoutParams).topMargin = 0 }
+        lu.label(getString(R.string.ring_minutes)).also { (it.layoutParams as LinearLayout.LayoutParams).topMargin = 0 }
         minEdit = lu.edit(rule.minutes.toString(), "5", numeric = true, top = 6)
-        ru.label("Erteleme (dk, 0 = yok)").also { (it.layoutParams as LinearLayout.LayoutParams).topMargin = 0 }
+        ru.label(getString(R.string.snooze_minutes)).also { (it.layoutParams as LinearLayout.LayoutParams).topMargin = 0 }
         snoozeEdit = ru.edit(rule.snoozeMin.toString(), "5", numeric = true, top = 6)
         nums.addView(left, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f).apply { marginEnd = ui.px(6) })
         nums.addView(right, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f).apply { marginStart = ui.px(6) })
         al.add(nums, 14)
 
-        // ---- işlemler ----
-        ui.primaryButton("💾  Kaydet", top = 24) {
+        // ---- actions ----
+        ui.primaryButton(getString(R.string.save), top = 24) {
             save()
-            Toast.makeText(this, "Kaydedildi", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, R.string.saved, Toast.LENGTH_SHORT).show()
             finish()
         }
-        ui.secondaryButton("🔔  Test et (10 sn sonra çalar)") {
+        ui.secondaryButton(getString(R.string.test)) {
             save()
-            Toast.makeText(this, "Ekranı kilitle, 10 sn sonra çalacak", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, R.string.test_toast, Toast.LENGTH_LONG).show()
             val r = rule.copy()
-            AlarmPlayer.runLater(this, 10_000) {
-                AlarmPlayer.start(this, r, "${r.name} (test)", "Test alarmı\nHer şey çalışıyor 👍", null)
-            }
+            val title = getString(R.string.test_title, r.name)
+            val reason = getString(R.string.test_reason)
+            AlarmPlayer.schedule(this, r, title, reason, null, 10_000)
         }
-        ui.secondaryButton("📋  Kopyasını oluştur") {
+        ui.secondaryButton(getString(R.string.duplicate)) {
             save()
-            val copy = rule.copy(id = System.currentTimeMillis(), name = rule.name + " (kopya)", packages = rule.packages.toMutableSet())
+            val copy = rule.copy(
+                id = System.currentTimeMillis(),
+                name = getString(R.string.copy_suffix, rule.name),
+                packages = rule.packages.toMutableSet(),
+            )
             store.upsert(copy)
             startActivity(Intent(this, RuleEditActivity::class.java).putExtra("id", copy.id))
             finish()
         }
-        ui.dangerButton("🗑  Kuralı sil") {
+        ui.dangerButton(getString(R.string.delete_rule)) {
             AlertDialog.Builder(this)
-                .setMessage("\"${rule.name}\" silinsin mi?")
-                .setPositiveButton("Sil") { _, _ ->
+                .setMessage(getString(R.string.delete_rule_confirm, rule.name))
+                .setPositiveButton(R.string.delete) { _, _ ->
                     deleted = true
                     store.delete(rule.id)
                     finish()
                 }
-                .setNegativeButton("Vazgeç", null)
+                .setNegativeButton(R.string.cancel, null)
                 .show()
         }
 
@@ -232,11 +239,12 @@ class RuleEditActivity : Activity() {
     }
 
     private fun save() {
-        rule.name = nameEdit.text.toString().trim().ifEmpty { "Kural" }
+        rule.name = nameEdit.text.toString().trim().ifEmpty { getString(R.string.default_rule_name) }
         rule.enabled = enabledSw.isChecked
         rule.packages = packages.toMutableSet()
         rule.keywords = kwEdit.text.toString()
         rule.contacts = ctEdit.text.toString()
+        rule.excludeKeywords = exEdit.text.toString()
         rule.requireBoth = bothSw.isChecked
         rule.windowEnabled = winSw.isChecked
         rule.windowStart = windowStart
@@ -256,7 +264,7 @@ class RuleEditActivity : Activity() {
     private fun updateAppsView() {
         appsUi.root.removeAllViews()
         if (packages.isEmpty()) {
-            appsUi.text("⚠️  Hiç uygulama seçilmedi", 15f, appsUi.c.danger, bold = true, top = 0)
+            appsUi.text(getString(R.string.no_apps_selected), 15f, appsUi.c.danger, bold = true, top = 0)
             return
         }
         packages.forEachIndexed { i, p ->
@@ -277,19 +285,22 @@ class RuleEditActivity : Activity() {
         val names = order.map { p -> (if (p in Store.PRESETS) "⭐ " else "") + (labels[p] ?: Store.PRESETS[p] ?: p) }.toTypedArray()
         val checked = BooleanArray(order.size) { order[it] in packages }
         AlertDialog.Builder(this)
-            .setTitle("Dinlenecek uygulamalar")
+            .setTitle(R.string.apps_dialog_title)
             .setMultiChoiceItems(names, checked) { _, i, v -> checked[i] = v }
-            .setPositiveButton("Tamam") { _, _ ->
+            .setPositiveButton(R.string.ok) { _, _ ->
                 packages = order.filterIndexed { i, _ -> checked[i] }.toMutableSet()
                 updateAppsView()
             }
-            .setNegativeButton("Vazgeç", null)
+            .setNegativeButton(R.string.cancel, null)
             .show()
     }
 
     private fun updateTimeButtons() {
         val on = winSw.isChecked
-        for ((btn, label, value) in listOf(Triple(startBtn, "Başlangıç", windowStart), Triple(endBtn, "Bitiş", windowEnd))) {
+        for ((btn, label, value) in listOf(
+            Triple(startBtn, getString(R.string.window_start), windowStart),
+            Triple(endBtn, getString(R.string.window_end), windowEnd),
+        )) {
             btn.text = "$label\n$value"
             btn.background = if (on) ui.ripple(ui.gradient(ui.c.primary, ui.c.primary2, 14), 14, 0x44FFFFFF)
             else ui.ripple(ui.rounded(ui.c.surface2, 14), 14)
@@ -308,7 +319,7 @@ class RuleEditActivity : Activity() {
     }
 
     private fun updateVolLabel() {
-        volLabel.text = "🔊  Ses seviyesi: %${volBar.progress + 10}"
+        volLabel.text = getString(R.string.volume, volBar.progress + 10)
     }
 
     private fun updateSoundButton() {
@@ -317,8 +328,8 @@ class RuleEditActivity : Activity() {
                 RingtoneManager.getRingtone(this, Uri.parse(u))?.getTitle(this)
             } catch (_: Exception) {
                 null
-            } ?: "Seçilen ses"
-        } ?: "Varsayılan alarm sesi"
+            } ?: getString(R.string.selected_sound)
+        } ?: getString(R.string.default_sound)
         soundBtn.text = "🎵  $name  ›"
     }
 
@@ -326,7 +337,7 @@ class RuleEditActivity : Activity() {
     private fun pickSound() {
         val i = Intent(RingtoneManager.ACTION_RINGTONE_PICKER).apply {
             putExtra(RingtoneManager.EXTRA_RINGTONE_TYPE, RingtoneManager.TYPE_ALARM or RingtoneManager.TYPE_RINGTONE)
-            putExtra(RingtoneManager.EXTRA_RINGTONE_TITLE, "Alarm sesi")
+            putExtra(RingtoneManager.EXTRA_RINGTONE_TITLE, getString(R.string.alarm_sound))
             putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_DEFAULT, true)
             putExtra(RingtoneManager.EXTRA_RINGTONE_DEFAULT_URI, Settings.System.DEFAULT_ALARM_ALERT_URI)
             putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_SILENT, false)
@@ -338,7 +349,7 @@ class RuleEditActivity : Activity() {
         try {
             startActivityForResult(i, REQ_SOUND)
         } catch (_: Exception) {
-            Toast.makeText(this, "Ses seçici açılamadı", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, R.string.sound_picker_failed, Toast.LENGTH_SHORT).show()
         }
     }
 

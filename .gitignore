@@ -7,8 +7,13 @@ captures/
 *.apk
 *.aab
 
-# Makineye özel ayarlar (SDK yolu)
+# Machine-specific settings (SDK path)
 local.properties
+
+# Release signing key: never commit it (see docs/RELEASING.md)
+keystore.properties
+*.jks
+*.keystore
 
 # IDE
 .idea/

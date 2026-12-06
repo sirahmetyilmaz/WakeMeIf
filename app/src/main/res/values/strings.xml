@@ -1,0 +1,203 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">WakeMeIf</string>
+
+    <!-- Main screen -->
+    <string name="tagline">Never miss an important message, even while you sleep</string>
+    <string name="alarms_enabled">Alarms on</string>
+    <string name="section_setup">Setup</string>
+    <string name="section_rules">Rules</string>
+    <string name="add_rule">＋  Add new rule</string>
+    <string name="section_watched">Watched apps</string>
+    <string name="section_history">Alarm history</string>
+    <string name="clear_history">Clear history</string>
+    <string name="clear_history_confirm">Clear the alarm history?</string>
+    <string name="delete">Delete</string>
+    <string name="cancel">Cancel</string>
+    <string name="ok">OK</string>
+    <string name="open">Open</string>
+    <string name="privacy_footer">🔒 No internet permission • All data stays on this phone</string>
+
+    <string name="perm_listener_title">Notification access</string>
+    <string name="perm_listener_desc">Required to read incoming messages.</string>
+    <string name="perm_post_title">Show notifications</string>
+    <string name="perm_post_desc">For the alarm screen and the STOP button.</string>
+    <string name="perm_battery_title">Battery restriction</string>
+    <string name="perm_battery_desc">So the phone doesn\'t kill the app at night.</string>
+    <string name="perm_fullscreen_title">Full-screen alarm</string>
+    <string name="perm_fullscreen_desc">To show the alarm screen on the lock screen.</string>
+
+    <plurals name="status_missing_perms">
+        <item quantity="one">⚠️  %d permission missing</item>
+        <item quantity="other">⚠️  %d permissions missing</item>
+    </plurals>
+    <string name="status_paused">⏸  Alarms paused</string>
+    <string name="status_no_rules">⚠️  No active rules</string>
+    <plurals name="status_on">
+        <item quantity="one">🛡  Protection on • %d active rule</item>
+        <item quantity="other">🛡  Protection on • %d active rules</item>
+    </plurals>
+    <string name="all_perms_ok">✅  All permissions granted</string>
+    <string name="setup_note">Samsung: Settings → Battery → Background usage limits → Never sleeping apps → %1$s. Notification previews must be turned on in the watched apps.</string>
+
+    <string name="no_rules_yet">No rules yet. Add one below.</string>
+    <string name="new_rule">New rule</string>
+    <plurals name="summary_keywords">
+        <item quantity="one">%d keyword</item>
+        <item quantity="other">%d keywords</item>
+    </plurals>
+    <plurals name="summary_contacts">
+        <item quantity="one">%d contact</item>
+        <item quantity="other">%d contacts</item>
+    </plurals>
+    <string name="summary_and">AND</string>
+    <string name="summary_or">or</string>
+    <string name="summary_nothing">⚠️ no keywords/contacts</string>
+    <string name="summary_no_apps">⚠️ no apps selected</string>
+    <string name="summary_any_time">🕑 any time</string>
+
+    <string name="no_active_rules">No active rules.</string>
+    <string name="watched_note">The time of the last caught notification shows up here. If nothing appears, check the permissions.</string>
+    <string name="never">not yet</string>
+    <string name="history_empty">No alarms yet. They\'ll show up here when one rings.</string>
+
+    <!-- Rule editor -->
+    <string name="edit_rule">Edit rule</string>
+    <string name="section_general">General</string>
+    <string name="rule_name">Rule name</string>
+    <string name="rule_name_hint">e.g. Work messages</string>
+    <string name="default_rule_name">Rule</string>
+    <string name="rule_enabled">This rule is active</string>
+    <string name="section_apps">📱 Which apps?</string>
+    <string name="pick_apps">Choose apps</string>
+    <string name="apps_dialog_title">Apps to watch</string>
+    <string name="no_apps_selected">⚠️  No apps selected</string>
+
+    <string name="section_match">🔤 When should it ring?</string>
+    <string name="keywords">Keywords</string>
+    <string name="keywords_note">Comma-separated or one per line. Case and accents don\'t matter (resume = Résumé). Searched in the message text, email subject and preview.</string>
+    <string name="keywords_hint">interview, job offer, …</string>
+    <string name="add_suggested">＋  Add suggested job keywords</string>
+    <string name="suggested_all_present">All suggested keywords are already added</string>
+    <plurals name="keywords_added">
+        <item quantity="one">%d keyword added</item>
+        <item quantity="other">%d keywords added</item>
+    </plurals>
+    <string name="contacts">Contacts / senders</string>
+    <string name="contacts_note">The name or number shown in the notification. Spaces, the country code and a leading 0 don\'t matter. WhatsApp shows saved contacts by name, so type the name. For email, type the sender\'s display name (e.g. LinkedIn).</string>
+    <string name="contacts_hint">Jane from HR\n+1 555 123 4567</string>
+    <string name="require_both">Require keyword AND contact</string>
+    <string name="require_both_note">Off: either one is enough. On: rings only when a listed contact writes a listed keyword.</string>
+
+    <string name="exclude_keywords">Ignore if it contains (optional)</string>
+    <string name="exclude_keywords_note">Messages containing any of these words never ring, even if they match above. Leave empty to turn off.</string>
+    <string name="exclude_keywords_hint">newsletter, unsubscribe, …</string>
+    <plurals name="summary_excluded">
+        <item quantity="one">%d excluded</item>
+        <item quantity="other">%d excluded</item>
+    </plurals>
+
+    <string name="section_time">🕑 Hours and days</string>
+    <string name="window_only">Only between certain hours</string>
+    <string name="window_start">Start</string>
+    <string name="window_end">End</string>
+    <string name="window_note">Can cross midnight (e.g. 23:00 → 11:00). When off, it rings at any hour.</string>
+    <string name="days">Days</string>
+    <string-array name="day_short">
+        <item>Mon</item>
+        <item>Tue</item>
+        <item>Wed</item>
+        <item>Thu</item>
+        <item>Fri</item>
+        <item>Sat</item>
+        <item>Sun</item>
+    </string-array>
+
+    <string name="section_alarm">🔔 Alarm</string>
+    <string name="volume">🔊  Volume: %1$d%%</string>
+    <string name="ramp">Gradually increase volume (30 s)</string>
+    <string name="vibrate">Vibrate</string>
+    <string name="ring_minutes">Ring duration (min)</string>
+    <string name="snooze_minutes">Snooze (min, 0 = off)</string>
+    <string name="selected_sound">Selected sound</string>
+    <string name="default_sound">Default alarm sound</string>
+    <string name="alarm_sound">Alarm sound</string>
+    <string name="sound_picker_failed">Couldn\'t open the sound picker</string>
+
+    <string name="save">💾  Save</string>
+    <string name="saved">Saved</string>
+    <string name="test">🔔  Test (rings in 10 s)</string>
+    <string name="test_toast">Lock the screen, it will ring in 10 seconds</string>
+    <string name="test_title">%1$s (test)</string>
+    <string name="test_reason">Test alarm\nEverything works 👍</string>
+    <string name="duplicate">📋  Duplicate</string>
+    <string name="copy_suffix">%1$s (copy)</string>
+    <string name="delete_rule">🗑  Delete rule</string>
+    <string name="delete_rule_confirm">Delete \"%1$s\"?</string>
+
+    <!-- Alarm -->
+    <string name="stop">STOP</string>
+    <string name="snooze_button">💤  Snooze %1$d min</string>
+    <string name="stop_and_open">Stop and open message</string>
+    <string name="notif_snooze">SNOOZE %1$d MIN</string>
+    <string name="notif_cancel">CANCEL</string>
+    <string name="snoozed_title">💤 Snoozed: rings again at %1$s</string>
+    <string name="channel_alarm">Alarm</string>
+    <string name="channel_alarm_desc">Important message alarm</string>
+    <string name="channel_snooze">Snoozed alarm</string>
+    <string name="reason_contact">Contact: %1$s</string>
+    <string name="reason_keyword">\"%1$s\" matched</string>
+
+    <!-- Settings -->
+    <string name="settings">Settings</string>
+    <string name="back">Back</string>
+    <string name="settings_language">Language</string>
+    <string name="option_system">System</string>
+    <string name="language_note">System follows your phone\'s language. On Android 13+ you can also set it in phone Settings → Apps → %1$s → Language.</string>
+    <string name="settings_theme">Theme</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="settings_backup">Backup</string>
+    <string name="backup_note">Save your rules to a file or restore them from one. The file stays wherever you choose; nothing is uploaded.</string>
+    <string name="export_rules">⬆  Export rules</string>
+    <string name="import_rules">⬇  Import rules</string>
+    <plurals name="rules_exported">
+        <item quantity="one">%d rule exported</item>
+        <item quantity="other">%d rules exported</item>
+    </plurals>
+    <plurals name="import_confirm">
+        <item quantity="one">Replace your current rules with %d rule from the file?</item>
+        <item quantity="other">Replace your current rules with %d rules from the file?</item>
+    </plurals>
+    <string name="import_replace">Replace</string>
+    <plurals name="rules_imported">
+        <item quantity="one">%d rule imported</item>
+        <item quantity="other">%d rules imported</item>
+    </plurals>
+    <string name="backup_failed">Couldn\'t read or write the file</string>
+    <string name="import_invalid">This file doesn\'t contain WakeMeIf rules</string>
+    <string name="settings_about">About</string>
+    <string name="about_version">Version %1$s</string>
+    <string name="about_privacy">No internet permission. Notifications are processed only on this phone and never leave it.</string>
+    <string name="about_source">Source code on GitHub  ›</string>
+    <string name="source_url" translatable="false">https://github.com/sirahmetyilmaz/WakeMeIf</string>
+
+    <!-- Quick pause -->
+    <string name="settings_pause">Quick pause</string>
+    <string name="pause_30m">30 min</string>
+    <string name="pause_1h">1 h</string>
+    <string name="pause_2h">2 h</string>
+    <string name="pause_4h">4 h</string>
+    <string name="pause_note">The Quick Settings tile silences every alarm for this long, e.g. during a meeting. Tap it again to resume early.</string>
+    <string name="add_tile">＋  Add tile to Quick Settings</string>
+    <string name="tile_on">On</string>
+    <string name="tile_off">Off</string>
+    <string name="tile_paused">Paused until %1$s</string>
+    <string name="status_paused_until">⏸  Paused until %1$s • tap to resume</string>
+    <string name="resumed">Alarms resumed</string>
+
+    <!-- Defaults -->
+    <string name="default_rule_messages">Work messages (WhatsApp)</string>
+    <string name="default_rule_mail">Work emails (Gmail)</string>
+    <string name="default_keywords">interview, job interview, job offer, offer letter, recruiter, recruiting, hiring, hiring manager, application, position, resume, cv, human resources, teams, zoom, google meet, meet.google, video call, phone screen</string>
+</resources>

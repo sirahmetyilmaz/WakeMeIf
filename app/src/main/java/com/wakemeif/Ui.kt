@@ -1,4 +1,4 @@
-package com.uyandir.alarm
+package com.wakemeif
 
 import android.app.Activity
 import android.content.Context
@@ -9,6 +9,7 @@ import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.RippleDrawable
 import android.text.InputType
+import android.text.format.DateFormat
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
@@ -20,9 +21,16 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.Switch
 import android.widget.TextView
+import java.text.SimpleDateFormat
 import java.util.Locale
 
-/** Açık/koyu temaya göre renkler (res/values ve res/values-night). */
+/** Short localized date + time: "6 Dec 14:30" / "6 Ara 14:30" (respects the 12/24-hour setting). */
+fun shortDateTimeFormat(ctx: Context): SimpleDateFormat {
+    val loc = Appearance.locale(ctx)
+    return SimpleDateFormat(DateFormat.getBestDateTimePattern(loc, "dMMMjjmm"), loc)
+}
+
+/** Light/dark theme colors (res/values and res/values-night). */
 class Palette(ctx: Context) {
     val bg = ctx.getColor(R.color.bg)
     val surface = ctx.getColor(R.color.surface)
@@ -37,14 +45,14 @@ class Palette(ctx: Context) {
     val stroke = ctx.getColor(R.color.stroke)
 }
 
-/** Kütüphanesiz, koddan arayüz kurmak için yardımcılar. */
+/** Helpers for building the UI in code, without any library. */
 class Ui(val a: Activity, val root: LinearLayout) {
     val c = Palette(a)
     private val dp = a.resources.displayMetrics.density
     fun px(v: Int) = (v * dp).toInt()
     fun full(top: Int = 0) = LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = px(top) }
 
-    // ---- şekiller ----
+    // ---- shapes ----
     fun rounded(color: Int, radius: Int = 16, strokeColor: Int? = null) = GradientDrawable().apply {
         cornerRadius = px(radius).toFloat()
         setColor(color)
@@ -64,9 +72,9 @@ class Ui(val a: Activity, val root: LinearLayout) {
         return v
     }
 
-    // ---- bölümler ----
+    // ---- sections ----
     fun sectionTitle(t: String) = add(TextView(a).apply {
-        text = t.uppercase(Locale("tr", "TR"))
+        text = t.uppercase(a.resources.configuration.locales[0]) // locale-aware: Turkish i -> İ
         textSize = 12f
         letterSpacing = 0.1f
         setTextColor(c.primary)
@@ -74,7 +82,7 @@ class Ui(val a: Activity, val root: LinearLayout) {
         setPadding(px(6), 0, 0, 0)
     }, 26)
 
-    /** Başlıklı beyaz kart; içine eklemek için yeni bir Ui döner. */
+    /** A card with an optional title; returns a Ui for adding content inside it. */
     fun section(title: String? = null): Ui {
         if (title != null) sectionTitle(title)
         val card = LinearLayout(a).apply {
@@ -89,7 +97,7 @@ class Ui(val a: Activity, val root: LinearLayout) {
     fun container(top: Int = 8): LinearLayout =
         add(LinearLayout(a).apply { orientation = LinearLayout.VERTICAL }, top)
 
-    // ---- metin ----
+    // ---- text ----
     fun text(t: CharSequence = "", size: Float = 15f, color: Int = c.text, bold: Boolean = false, top: Int = 8) =
         add(TextView(a).apply {
             text = t
@@ -102,7 +110,7 @@ class Ui(val a: Activity, val root: LinearLayout) {
     fun note(t: String, top: Int = 4) = text(t, 13f, c.textDim, top = top)
     fun label(t: String) = text(t, 13f, c.textDim, bold = true, top = 16)
 
-    // ---- butonlar ----
+    // ---- buttons ----
     private fun styledButton(t: String, bg: Drawable, fg: Int, top: Int, onClick: () -> Unit) = add(Button(a).apply {
         text = t
         isAllCaps = false
@@ -125,7 +133,7 @@ class Ui(val a: Activity, val root: LinearLayout) {
     fun dangerButton(t: String, top: Int = 8, onClick: () -> Unit) =
         styledButton(t, ripple(rounded(Color.TRANSPARENT, 14, c.danger), 14), c.danger, top, onClick)
 
-    // ---- girişler ----
+    // ---- inputs ----
     fun switch(t: String, checked: Boolean, top: Int = 8, onChange: ((Boolean) -> Unit)? = null) = add(Switch(a).apply {
         text = t
         textSize = 15f
@@ -154,7 +162,7 @@ class Ui(val a: Activity, val root: LinearLayout) {
         }
     }, top)
 
-    /** Hap şeklinde seçilebilir buton (günler için). */
+    /** Selectable pill button (weekdays, settings choices). */
     fun stylePill(v: TextView, selected: Boolean) {
         v.background = if (selected) gradient(c.primary, c.primary2, 40) else rounded(c.surface2, 40)
         v.setTextColor(if (selected) Color.WHITE else c.text)
@@ -170,7 +178,7 @@ class Ui(val a: Activity, val root: LinearLayout) {
         layoutParams = LinearLayout.LayoutParams(px(sizeDp), px(sizeDp))
     }
 
-    /** İkon + metin (+ sağda küçük metin) satırı */
+    /** Row with an app icon, a title and optional small text on the right */
     fun iconRow(pkg: String, title: String, right: String? = null, top: Int = 10): LinearLayout {
         val row = LinearLayout(a).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         row.addView(appIcon(pkg, 28))

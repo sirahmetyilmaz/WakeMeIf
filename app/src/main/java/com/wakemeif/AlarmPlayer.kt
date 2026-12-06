@@ -1,5 +1,6 @@
-﻿package com.uyandir.alarm
+package com.wakemeif
 
+import android.app.AlarmManager
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -20,15 +21,19 @@ import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
 import android.provider.Settings
-import java.text.SimpleDateFormat
+import android.text.format.DateFormat
 import java.util.Date
-import java.util.Locale
 
+/**
+ * Plays the alarm (sound on the alarm stream + vibration + full-screen notification)
+ * and schedules delayed alarms (snooze, test) through [AlarmManager].
+ */
 object AlarmPlayer {
     private const val CHANNEL = "alarm_v1"
     private const val CHANNEL_SNOOZE = "snooze_v1"
     private const val NOTIF_ID = 4242
     private const val SNOOZE_NOTIF_ID = 4243
+    private const val REQ_SCHEDULED = 5
 
     private var player: MediaPlayer? = null
     private var vibrator: Vibrator? = null
@@ -36,8 +41,6 @@ object AlarmPlayer {
     private val handler = Handler(Looper.getMainLooper())
     private var stopTask: Runnable? = null
     private var rampTask: Runnable? = null
-    private var delayedTask: Runnable? = null
-    private var delayedLock: PowerManager.WakeLock? = null
 
     var title: String = ""
         private set
@@ -58,12 +61,12 @@ object AlarmPlayer {
 
     fun start(ctx: Context, rule: Rule, title: String, reason: String, open: PendingIntent?) {
         val app = ctx.applicationContext
-        cancelDelayed(app)
+        cancelScheduled(app)
         this.title = title
         this.reason = reason
         this.currentRule = rule
         if (open != null) openIntent = open
-        if (player != null) { // zaten Ã§alÄ±yor: sadece metni gÃ¼ncelle
+        if (player != null) { // already ringing: just update the text
             showNotification(app)
             return
         }
@@ -81,7 +84,7 @@ object AlarmPlayer {
         val mp = createPlayer(app, rule)
         player = mp
 
-        if (rule.ramp) { // sesi 30 sn iÃ§inde yavaÅŸ yavaÅŸ aÃ§
+        if (rule.ramp) { // fade the volume in over ~30 seconds
             var v = 0.1f
             try { mp.setVolume(v, v) } catch (_: Exception) {}
             val task = object : Runnable {
@@ -134,7 +137,7 @@ object AlarmPlayer {
                 mp.release()
             }
         }
-        return MediaPlayer() // ses Ã§alÄ±namasa da titreÅŸim + ekran Ã§alÄ±ÅŸsÄ±n
+        return MediaPlayer() // no playable sound: vibration and the alarm screen still work
     }
 
     private fun stopPlayback(app: Context) {
@@ -159,15 +162,15 @@ object AlarmPlayer {
         app.getSystemService(NotificationManager::class.java).cancel(NOTIF_ID)
     }
 
-    /** AlarmÄ± tamamen durdurur (bekleyen ertelemeyi de iptal eder). */
+    /** Stops the alarm completely, including a pending snooze. */
     fun stop(ctx: Context) {
         val app = ctx.applicationContext
-        cancelDelayed(app)
+        cancelScheduled(app)
         stopPlayback(app)
         onStop?.invoke()
     }
 
-    /** AlarmÄ± susturur, kuraldaki dakika kadar sonra tekrar Ã§alar. */
+    /** Silences the alarm and rings again after the rule's snooze minutes. */
     fun snooze(ctx: Context) {
         val app = ctx.applicationContext
         val rule = currentRule ?: return stop(app)
@@ -176,66 +179,88 @@ object AlarmPlayer {
         val o = openIntent
         stopPlayback(app)
         onStop?.invoke()
-        val mins = rule.snoozeMin.coerceIn(1, 60)
-        runLater(app, mins * 60_000L) { start(app, rule, t, r, o) }
+        val delay = rule.snoozeMin.coerceIn(1, 60) * 60_000L
+        schedule(app, rule, t, r, o, delay)
+        showSnoozeNotice(app, System.currentTimeMillis() + delay, r)
+    }
 
-        val at = SimpleDateFormat("HH:mm", Locale("tr", "TR")).format(Date(System.currentTimeMillis() + mins * 60_000L))
-        val nm = app.getSystemService(NotificationManager::class.java)
-        if (nm.getNotificationChannel(CHANNEL_SNOOZE) == null) {
-            nm.createNotificationChannel(
-                NotificationChannel(CHANNEL_SNOOZE, "Ertelenen alarm", NotificationManager.IMPORTANCE_LOW)
+    /**
+     * Rings [rule]'s alarm after [delayMs], even if the app process is killed in the meantime
+     * or the phone is dozing. Used for snooze and for the "Test" button.
+     *
+     * Uses [AlarmManager.setAlarmClock] (exact, Doze-proof, shown as the next alarm in the system clock);
+     * falls back to an inexact alarm if the exact-alarm permission was revoked.
+     */
+    fun schedule(ctx: Context, rule: Rule, title: String, reason: String, open: PendingIntent?, delayMs: Long) {
+        val app = ctx.applicationContext
+        val intent = scheduledIntent(app)
+            .putExtra(AlarmReceiver.EXTRA_RULE, rule.toJson().toString())
+            .putExtra(AlarmReceiver.EXTRA_TITLE, title)
+            .putExtra(AlarmReceiver.EXTRA_REASON, reason)
+            .putExtra(AlarmReceiver.EXTRA_OPEN, open)
+        val fire = PendingIntent.getBroadcast(
+            app, REQ_SCHEDULED, intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+        val at = System.currentTimeMillis() + delayMs
+        val am = app.getSystemService(AlarmManager::class.java)
+        if (Build.VERSION.SDK_INT >= 31 && !am.canScheduleExactAlarms()) {
+            am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, fire)
+        } else {
+            val show = PendingIntent.getActivity(
+                app, 0, Intent(app, MainActivity::class.java),
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
             )
+            am.setAlarmClock(AlarmManager.AlarmClockInfo(at, show), fire)
         }
+    }
+
+    /** Cancels a pending snooze/test alarm and its notice. */
+    fun cancelScheduled(ctx: Context) {
+        val app = ctx.applicationContext
+        val pending = PendingIntent.getBroadcast(
+            app, REQ_SCHEDULED, scheduledIntent(app),
+            PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE,
+        )
+        if (pending != null) {
+            app.getSystemService(AlarmManager::class.java).cancel(pending)
+            pending.cancel()
+        }
+        app.getSystemService(NotificationManager::class.java).cancel(SNOOZE_NOTIF_ID)
+    }
+
+    private fun scheduledIntent(app: Context) =
+        Intent(app, AlarmReceiver::class.java).setAction(AlarmReceiver.ACTION_FIRE)
+
+    private fun showSnoozeNotice(app: Context, at: Long, reason: String) {
+        val res = Appearance.wrap(app)
+        val time = DateFormat.getTimeFormat(res).format(Date(at))
+        val nm = app.getSystemService(NotificationManager::class.java)
+        // Re-registered every time so the channel name follows language changes.
+        nm.createNotificationChannel(
+            NotificationChannel(CHANNEL_SNOOZE, res.getString(R.string.channel_snooze), NotificationManager.IMPORTANCE_LOW)
+        )
         val cancel = PendingIntent.getBroadcast(
             app, 3, Intent(app, StopReceiver::class.java),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
         val n = Notification.Builder(app, CHANNEL_SNOOZE)
             .setSmallIcon(R.drawable.ic_stat)
-            .setContentTitle("ğŸ’¤ Ertelendi: $at'de tekrar Ã§alacak")
-            .setContentText(r.replace('\n', ' '))
+            .setContentTitle(res.getString(R.string.snoozed_title, time))
+            .setContentText(reason.replace('\n', ' '))
             .setOngoing(true)
-            .addAction(Notification.Action.Builder(null as Icon?, "Ä°PTAL ET", cancel).build())
+            .addAction(Notification.Action.Builder(null as Icon?, res.getString(R.string.notif_cancel), cancel).build())
             .build()
         try { nm.notify(SNOOZE_NOTIF_ID, n) } catch (_: SecurityException) {}
     }
 
-    /** Test iÃ§in: ekran kilitliyken de zamanÄ±nda Ã§alsÄ±n diye kÄ±sa sÃ¼reli uyanÄ±k tutma kilidi ile. */
-    fun runLater(ctx: Context, delayMs: Long, block: () -> Unit) {
-        val app = ctx.applicationContext
-        cancelDelayed(app)
-        val lock = app.getSystemService(PowerManager::class.java)
-            .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "uyandir:delay")
-        lock.acquire(delayMs + 15_000L)
-        delayedLock = lock
-        val task = Runnable {
-            delayedTask = null
-            releaseLock()
-            app.getSystemService(NotificationManager::class.java).cancel(SNOOZE_NOTIF_ID)
-            block()
-        }
-        delayedTask = task
-        handler.postDelayed(task, delayMs)
-    }
-
-    private fun cancelDelayed(app: Context) {
-        delayedTask?.let { handler.removeCallbacks(it) }
-        delayedTask = null
-        releaseLock()
-        app.getSystemService(NotificationManager::class.java).cancel(SNOOZE_NOTIF_ID)
-    }
-
-    private fun releaseLock() {
-        delayedLock?.let { if (it.isHeld) it.release() }
-        delayedLock = null
-    }
-
     private fun showNotification(app: Context) {
+        val res = Appearance.wrap(app)
         val nm = app.getSystemService(NotificationManager::class.java)
         if (nm.getNotificationChannel(CHANNEL) == null) {
-            val ch = NotificationChannel(CHANNEL, "Alarm", NotificationManager.IMPORTANCE_HIGH).apply {
-                description = "Ã–nemli mesaj alarmÄ±"
-                setSound(null, null) // sesi MediaPlayer Ã§alÄ±yor
+            val ch = NotificationChannel(CHANNEL, res.getString(R.string.channel_alarm), NotificationManager.IMPORTANCE_HIGH).apply {
+                description = res.getString(R.string.channel_alarm_desc)
+                setSound(null, null) // MediaPlayer plays the sound
                 enableVibration(false)
                 setBypassDnd(true)
                 lockscreenVisibility = Notification.VISIBILITY_PUBLIC
@@ -257,7 +282,7 @@ object AlarmPlayer {
         )
         val b = Notification.Builder(app, CHANNEL)
             .setSmallIcon(R.drawable.ic_stat)
-            .setContentTitle("â° $title")
+            .setContentTitle("⏰ $title")
             .setContentText(reason.replace('\n', ' '))
             .setStyle(Notification.BigTextStyle().bigText(reason))
             .setCategory(Notification.CATEGORY_ALARM)
@@ -266,13 +291,13 @@ object AlarmPlayer {
             .setFullScreenIntent(full, true)
             .setContentIntent(full)
             .setDeleteIntent(stop)
-            .addAction(Notification.Action.Builder(null as Icon?, "DURDUR", stop).build())
+            .addAction(Notification.Action.Builder(null as Icon?, res.getString(R.string.stop), stop).build())
         val sm = currentRule?.snoozeMin ?: 0
-        if (sm > 0) b.addAction(Notification.Action.Builder(null as Icon?, "$sm DK ERTELE", snooze).build())
+        if (sm > 0) b.addAction(Notification.Action.Builder(null as Icon?, res.getString(R.string.notif_snooze, sm), snooze).build())
         try {
             nm.notify(NOTIF_ID, b.build())
         } catch (_: SecurityException) {
-            // bildirim izni yoksa alarm yine de Ã§alar; uygulamadan durdurulur
+            // Without notification permission the alarm still rings; it can be stopped from the app.
         }
     }
 }
